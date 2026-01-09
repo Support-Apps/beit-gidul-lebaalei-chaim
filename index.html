@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 עולם בתי הגידול - משחק לילדים</title>
+    <link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Rubik+Bubbles&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Varela Round', sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: 'Rubik Bubbles', cursive;
+            font-size: 2.5em;
+            color: #2E7D32;
+            text-shadow: 3px 3px 0 #FFF;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            color: #1565C0;
+            margin-top: 8px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Habitat Selection */
+        .habitat-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 700px) {
+            .habitat-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .habitat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 3px solid transparent;
+        }
+
+        .habitat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .habitat-card.active {
+            border-color: #FF6B6B;
+            background: #FFF0F0;
+        }
+
+        .habitat-icon {
+            font-size: 2em;
+            display: block;
+        }
+
+        .habitat-name {
+            font-size: 0.9em;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        /* Food Bar */
+        .food-bar {
+            background: white;
+            border-radius: 20px;
+            padding: 12px 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .food-label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .food-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .food-btn {
+            font-size: 1.8em;
+            padding: 5px 10px;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            background: #f9f9f9;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .food-btn:hover {
+            transform: scale(1.15);
+            background: #fff;
+        }
+
+        .food-btn.active {
+            border-color: #4CAF50;
+            background: #E8F5E9;
+        }
+
+        .hunger-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f5f5f5;
+            padding: 8px 15px;
+            border-radius: 15px;
+        }
+
+        .hunger-bar {
+            width: 100px;
+            height: 15px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .hunger-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            transition: width 0.3s;
+        }
+
+        .hunger-fill.medium { background: linear-gradient(90deg, #FF9800, #FFC107); }
+        .hunger-fill.low { background: linear-gradient(90deg, #f44336, #E91E63); }
+
+        /* Scene */
+        .scene-container {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .scene {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Desert */
+        .scene.desert {
+            background: linear-gradient(180deg, #87CEEB 0%, #F4D03F 50%, #E67E22 100%);
+        }
+
+        /* Ocean */
+        .scene.ocean {
+            background: linear-gradient(180deg, #0C2D48 0%, #145DA0 40%, #2E8BC0 70%, #87CEEB 100%);
+        }
+
+        /* Forest */
+        .scene.forest {
+            background: linear-gradient(180deg, #87CEEB 0%, #81C784 50%, #4CAF50 80%, #2E7D32 100%);
+        }
+
+        /* Arctic */
+        .scene.arctic {
+            background: linear-gradient(180deg, #E3F2FD 0%, #BBDEFB 50%, #90CAF9 100%);
+        }
+
+        /* Savanna */
+        .scene.savanna {
+            background: linear-gradient(180deg, #FFB74D 0%, #FF9800 40%, #8D6E63 70%, #6D4C41 100%);
+        }
+
+        /* Rainforest */
+        .scene.rainforest {
+            background: linear-gradient(180deg, #81C784 0%, #4CAF50 40%, #2E7D32 70%, #1B5E20 100%);
+        }
+
+        /* Decorations */
+        .decoration {
+            position: absolute;
+            font-size: 3em;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Ground */
+        .ground {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            z-index: 2;
+        }
+
+        .desert .ground { background: #D4AC0D; }
+        .ocean .ground { background: linear-gradient(180deg, #1565C0, #0D47A1); }
+        .forest .ground { background: #33691E; }
+        .arctic .ground { background: #E3F2FD; }
+        .savanna .ground { background: #7CB342; }
+        .rainforest .ground { background: #1B5E20; }
+
+        /* Animals */
+        .animal {
+            position: absolute;
+            font-size: 3em;
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 10;
+            user-select: none;
+        }
+
+        .animal:hover {
+            transform: scale(1.3) !important;
+        }
+
+        .animal.happy {
+            animation: jump 0.5s ease;
+        }
+
+        @keyframes jump {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.3); }
+        }
+
+        /* Food */
+        .food {
+            position: absolute;
+            font-size: 1.8em;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .food.eaten {
+            animation: eaten 0.3s forwards;
+        }
+
+        @keyframes eaten {
+            to { transform: scale(0); opacity: 0; }
+        }
+
+        /* Click hint */
+        .click-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255,255,255,0.95);
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-size: 1.2em;
+            color: #333;
+            pointer-events: none;
+            animation: pulse 2s infinite;
+            z-index: 100;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+        .click-hint.hidden { display: none; }
+
+        /* Popup */
+        .popup-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .popup-overlay.show { display: flex; }
+
+        .popup {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #f44336;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            font-size: 1.5em;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .popup-icon { font-size: 4em; margin-bottom: 10px; }
+        .popup-title { font-family: 'Rubik Bubbles', cursive; font-size: 1.8em; color: #2E7D32; margin-bottom: 10px; }
+        .popup-text { font-size: 1.1em; color: #555; line-height: 1.6; margin-bottom: 15px; }
+        .popup-food { background: #FFF9C4; padding: 12px; border-radius: 12px; }
+        .popup-food strong { color: #E65100; }
+
+        /* Stars */
+        .star {
+            position: fixed;
+            font-size: 2em;
+            pointer-events: none;
+            z-index: 2000;
+            animation: starFly 1s forwards;
+        }
+
+        @keyframes starFly {
+            to { transform: translateY(-100px) scale(0); opacity: 0; }
+        }
+
+        /* Games */
+        .games-section {
+            margin-top: 20px;
+        }
+
+        .games-title {
+            font-family: 'Rubik Bubbles', cursive;
+            font-size: 1.5em;
+            color: #1565C0;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .game-card .icon { font-size: 2.5em; margin-bottom: 10px; display: block; }
+        .game-card .name { font-weight: bold; color: #333; }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8em; }
+            .scene-container { height: 380px; }
+            .animal { font-size: 2.5em; }
+            .food-btn { font-size: 1.5em; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌍 עולם בתי הגידול</h1>
+        <p class="subtitle">לחצו על חיה ללמוד עליה, ולחצו בסצנה להאכיל!</p>
+    </header>
+
+    <div class="container">
+        <div class="habitat-grid" id="habitatGrid"></div>
+
+        <div class="food-bar">
+            <span class="food-label">🍽️ בחרו אוכל:</span>
+            <div class="food-buttons" id="foodButtons"></div>
+            <div class="hunger-box">
+                <span>רעב:</span>
+                <div class="hunger-bar"><div class="hunger-fill" id="hungerFill"></div></div>
+            </div>
+        </div>
+
+        <div class="scene-container">
+            <div class="scene" id="scene">
+                <div class="ground"></div>
+                <div class="click-hint" id="clickHint">👆 לחצו כאן להאכיל!</div>
+            </div>
+        </div>
+
+        <div class="games-section">
+            <h2 class="games-title">🎮 משחקים</h2>
+            <div class="games-grid">
+                <div class="game-card" onclick="alert('חידון יגיע בקרוב!')">
+                    <span class="icon">🎯</span>
+                    <span class="name">חידון</span>
+                </div>
+                <div class="game-card" onclick="alert('משחק התאמה יגיע בקרוב!')">
+                    <span class="icon">🧩</span>
+                    <span class="name">התאמה</span>
+                </div>
+                <div class="game-card" onclick="alert('משחק זיכרון יגיע בקרוב!')">
+                    <span class="icon">🧠</span>
+                    <span class="name">זיכרון</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup -->
+    <div class="popup-overlay" id="popupOverlay" onclick="closePopup()">
+        <div class="popup" onclick="event.stopPropagation()">
+            <button class="popup-close" onclick="closePopup()">×</button>
+            <div class="popup-icon" id="popupIcon"></div>
+            <div class="popup-title" id="popupTitle"></div>
+            <div class="popup-text" id="popupText"></div>
+            <div class="popup-food"><strong>🍽️ אוהב לאכול:</strong> <span id="popupFood"></span></div>
+        </div>
+    </div>
+
+    <script>
+        // === DATA ===
+        const habitats = {
+            desert: {
+                name: 'מדבר', icon: '🏜️',
+                decorations: [
+                    { emoji: '🌵', x: 8, y: 60 },
+                    { emoji: '🌵', x: 85, y: 55 },
+                    { emoji: '☀️', x: 80, y: 8 }
+                ],
+                // כל המזונות שהחיות במדבר אוכלות
+                foods: ['🌵', '🥬', '🦗', '🐛', '🐭', '🥚', '🦎', '🍃'],
+                animals: [
+                    { emoji: '🐪', name: 'גמל', x: 25, y: 55, info: 'הגמל יכול לשתות 200 ליטר מים בבת אחת! יש לו דבשת שמאחסנת שומן.', food: 'צמחים, עלים וקקטוסים 🌵🥬🍃' },
+                    { emoji: '🦎', name: 'לטאה', x: 55, y: 70, info: 'לטאות אוהבות להתחמם בשמש! הן חיות קרות דם.', food: 'חרקים ותולעים 🦗🐛' },
+                    { emoji: '🦂', name: 'עקרב', x: 75, y: 72, info: 'העקרב זוהר בחושך תחת אור אולטרה-סגול!', food: 'חרקים ועכבישים 🦗🐛' },
+                    { emoji: '🦊', name: 'שועל פנק', x: 40, y: 58, info: 'לשועל הפנק אוזניים ענקיות שעוזרות לו להתקרר!', food: 'מכרסמים, חרקים ופירות 🐭🦗🍃' },
+                    { emoji: '🐍', name: 'נחש', x: 65, y: 65, info: 'נחשים מריחים עם הלשון שלהם!', food: 'עכברים, לטאות וביצים 🐭🦎🥚' },
+                    { emoji: '🦅', name: 'נשר', x: 15, y: 20, info: 'לנשר ראייה חדה פי 8 מבני אדם!', food: 'בעלי חיים קטנים 🐭🦎' }
+                ]
+            },
+            ocean: {
+                name: 'ים', icon: '🌊',
+                decorations: [
+                    { emoji: '🪸', x: 15, y: 75 },
+                    { emoji: '🪸', x: 50, y: 78 },
+                    { emoji: '🪸', x: 80, y: 76 },
+                    { emoji: '🫧', x: 30, y: 40 },
+                    { emoji: '🫧', x: 70, y: 35 }
+                ],
+                // כל המזונות שיצורי הים אוכלים
+                foods: ['🦐', '🐟', '🦑', '🪱', '🥬', '🦀', '🐙', '🎐'],
+                animals: [
+                    { emoji: '🐋', name: 'לוויתן', x: 50, y: 25, info: 'הלוויתן הכחול הוא החיה הכי גדולה שאי פעם חיה!', food: 'קריל (סרטנים זעירים) 🦐' },
+                    { emoji: '🐬', name: 'דולפין', x: 20, y: 35, info: 'דולפינים ישנים עם חצי מוח פעיל בכל פעם!', food: 'דגים וקלמארים 🐟🦑' },
+                    { emoji: '🦈', name: 'כריש', x: 75, y: 40, info: 'לכריש יכולות לצמוח עד 30,000 שיניים בחייו!', food: 'דגים וכלבי ים 🐟🦭' },
+                    { emoji: '🐙', name: 'תמנון', x: 10, y: 55, info: 'לתמנון יש 3 לבבות ודם כחול!', food: 'סרטנים וצדפות 🦀🐚' },
+                    { emoji: '🐢', name: 'צב ים', x: 60, y: 50, info: 'צבי ים יכולים לחיות עד 100 שנה!', food: 'מדוזות ואצות 🎐🥬' },
+                    { emoji: '🐠', name: 'דג טרופי', x: 40, y: 60, info: 'דגים טרופיים צבעוניים כדי להסתתר באלמוגים!', food: 'אצות וחרקי מים 🥬🪱' },
+                    { emoji: '🦀', name: 'סרטן', x: 85, y: 70, info: 'סרטנים הולכים הצידה!', food: 'אצות ושאריות 🥬🪱' }
+                ]
+            },
+            forest: {
+                name: 'יער', icon: '🌲',
+                decorations: [
+                    { emoji: '🌲', x: 5, y: 50 },
+                    { emoji: '🌳', x: 25, y: 45 },
+                    { emoji: '🌲', x: 90, y: 48 },
+                    { emoji: '🍄', x: 60, y: 75 },
+                    { emoji: '🌸', x: 75, y: 72 }
+                ],
+                // כל המזונות שחיות היער אוכלות
+                foods: ['🍎', '🥜', '🍯', '🐛', '🐭', '🍓', '🌰', '🐟', '🥕'],
+                animals: [
+                    { emoji: '🦌', name: 'צבי', x: 30, y: 55, info: 'הקרניים של הצבי צומחות מחדש כל שנה!', food: 'עלים, עשבים ופירות 🍎🥕🍃' },
+                    { emoji: '🐻', name: 'דוב', x: 60, y: 50, info: 'דובים ישנים כל החורף בתרדמת!', food: 'דבש, דגים ופירות יער 🍯🐟🍓' },
+                    { emoji: '🦉', name: 'ינשוף', x: 80, y: 25, info: 'ינשוף יכול לסובב את הראש 270 מעלות!', food: 'עכברים וחיות קטנות 🐭' },
+                    { emoji: '🐿️', name: 'סנאי', x: 45, y: 40, info: 'סנאים מחביאים אגוזים ושוכחים איפה!', food: 'אגוזים וזרעים 🥜🌰' },
+                    { emoji: '🐺', name: 'זאב', x: 15, y: 58, info: 'זאבים חיים בלהקות ומתקשרים ביללות!', food: 'צבאים וארנבות 🦌🐰' },
+                    { emoji: '🦋', name: 'פרפר', x: 70, y: 35, info: 'פרפרים טועמים עם הרגליים!', food: 'צוף מפרחים 🌸' }
+                ]
+            },
+            arctic: {
+                name: 'קוטב', icon: '❄️',
+                decorations: [
+                    { emoji: '🧊', x: 20, y: 60 },
+                    { emoji: '🧊', x: 70, y: 55 },
+                    { emoji: '❄️', x: 10, y: 20 },
+                    { emoji: '❄️', x: 85, y: 15 }
+                ],
+                // כל המזונות שחיות הקוטב אוכלות
+                foods: ['🐟', '🦐', '🦑', '🦭', '🥩', '🐧', '🥚', '🐭'],
+                animals: [
+                    { emoji: '🐧', name: 'פינגווין', x: 25, y: 55, info: 'פינגווינים לא עפים אבל שוחים מעולה!', food: 'דגים וקריל 🐟🦐' },
+                    { emoji: '🐻‍❄️', name: 'דוב קוטב', x: 55, y: 50, info: 'הפרווה של דוב קוטב בעצם שקופה!', food: 'כלבי ים ודגים 🦭🐟' },
+                    { emoji: '🦭', name: 'כלב ים', x: 80, y: 60, info: 'כלב ים יכול לעצור נשימה שעתיים!', food: 'דגים וקלמארים 🐟🦑' },
+                    { emoji: '🦊', name: 'שועל ארקטי', x: 40, y: 58, info: 'הפרווה שלו משנה צבע לפי העונה!', food: 'למינגים וביצים 🐭🥚' },
+                    { emoji: '🐋', name: 'קטלן (אורקה)', x: 15, y: 35, info: 'הקטלן הוא בעצם הדולפין הכי גדול!', food: 'דגים וכלבי ים 🐟🦭' }
+                ]
+            },
+            savanna: {
+                name: 'סוואנה', icon: '🦒',
+                decorations: [
+                    { emoji: '🌴', x: 15, y: 40 },
+                    { emoji: '🌴', x: 80, y: 45 },
+                    { emoji: '☀️', x: 50, y: 8 }
+                ],
+                // כל המזונות שחיות הסוואנה אוכלות
+                foods: ['🌿', '🍖', '🥬', '🍎', '🦓', '🌾', '🐃', '🦌'],
+                animals: [
+                    { emoji: '🦁', name: 'אריה', x: 20, y: 55, info: 'הלביאות הן הציידות העיקריות בלהקה!', food: 'זברות ואנטילופות 🦓🦌' },
+                    { emoji: '🦒', name: "ג'ירפה", x: 45, y: 20, info: "לג'ירפה יש רק 7 חוליות בצוואר כמונו!", food: 'עלים מעצים גבוהים 🌿🍃' },
+                    { emoji: '🐘', name: 'פיל', x: 70, y: 45, info: 'פילים זוכרים הכל ומתאבלים על משפחה!', food: 'עשבים, עלים ופירות 🌿🥬🍎' },
+                    { emoji: '🦓', name: 'זברה', x: 35, y: 58, info: 'לכל זברה יש דוגמת פסים ייחודית!', food: 'עשבים 🌾🌿' },
+                    { emoji: '🦏', name: 'קרנף', x: 85, y: 55, info: 'הקרן עשויה מקרטין כמו הציפורניים שלנו!', food: 'עשבים ושיחים 🌿🥬' },
+                    { emoji: '🐆', name: 'ברדלס', x: 60, y: 62, info: 'הברדלס הוא החיה היבשתית הכי מהירה!', food: 'אנטילופות וארנבות 🦌🐰' }
+                ]
+            },
+            rainforest: {
+                name: 'יער גשם', icon: '🌴',
+                decorations: [
+                    { emoji: '🌿', x: 5, y: 70 },
+                    { emoji: '🌺', x: 30, y: 75 },
+                    { emoji: '🌿', x: 90, y: 72 },
+                    { emoji: '🍃', x: 50, y: 20 },
+                    { emoji: '🌧️', x: 75, y: 10 }
+                ],
+                // כל המזונות שחיות יער הגשם אוכלות
+                foods: ['🍌', '🥭', '🐛', '🌺', '🦗', '🐸', '🐟', '🥜', '🍃'],
+                animals: [
+                    { emoji: '🦜', name: 'תוכי', x: 20, y: 25, info: 'תוכים יכולים לחקות מילים וקולות!', food: 'פירות, אגוזים וזרעים 🍌🥭🥜' },
+                    { emoji: '🐒', name: 'קוף', x: 45, y: 30, info: 'קופים משתמשים בכלים לפתוח אגוזים!', food: 'פירות, עלים וחרקים 🍌🍃🐛' },
+                    { emoji: '🦥', name: 'עצלן', x: 70, y: 28, info: 'העצלן כל כך איטי שאצות צומחות עליו!', food: 'עלים ופירות רכים 🍃🥭' },
+                    { emoji: '🐸', name: 'צפרדע', x: 25, y: 65, info: 'צפרדעים צבעוניות הן רעילות!', food: 'חרקים ותולעים 🦗🐛' },
+                    { emoji: '🦎', name: 'זיקית', x: 55, y: 40, info: 'זיקית יכולה להזיז כל עין לכיוון אחר!', food: 'חרקים מעופפים 🦗🐛' },
+                    { emoji: '🐆', name: 'יגואר', x: 80, y: 58, info: 'היגואר אוהב מים ושוחה מעולה!', food: 'קופים, דגים וצבים 🐒🐟🐢' }
+                ]
+            }
+        };
+
+        // === STATE ===
+        let currentHabitat = 'ocean';
+        let currentFood = '🦐';
+        let animals = [];
+        let foods = [];
+        let hunger = 100;
+        let hintShown = true;
+
+        // === INIT ===
+        function init() {
+            const grid = document.getElementById('habitatGrid');
+            grid.innerHTML = Object.entries(habitats).map(([key, h]) => `
+                <div class="habitat-card ${key === currentHabitat ? 'active' : ''}" onclick="selectHabitat('${key}')">
+                    <span class="habitat-icon">${h.icon}</span>
+                    <span class="habitat-name">${h.name}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('scene').addEventListener('click', onSceneClick);
+
+            selectHabitat('ocean');
+
+            // Game loop - 60fps
+            setInterval(gameLoop, 16);
+
+            // Hunger timer
+            setInterval(() => {
+                hunger = Math.max(0, hunger - 0.3);
+                updateHunger();
+            }, 1000);
+        }
+
+        function selectHabitat(key) {
+            currentHabitat = key;
+            const h = habitats[key];
+            currentFood = h.foods[0];
+
+            // Update buttons
+            document.querySelectorAll('.habitat-card').forEach((card, i) => {
+                card.classList.toggle('active', Object.keys(habitats)[i] === key);
+            });
+
+            // Update food buttons with ALL foods for this habitat
+            document.getElementById('foodButtons').innerHTML = h.foods.map((f, i) => `
+                <button class="food-btn ${i === 0 ? 'active' : ''}" onclick="selectFood('${f}', this)">${f}</button>
+            `).join('');
+
+            // Update scene
+            const scene = document.getElementById('scene');
+            scene.className = 'scene ' + key;
+
+            // Clear everything
+            document.querySelectorAll('.animal, .food, .decoration').forEach(el => el.remove());
+            animals = [];
+            foods = [];
+
+            // Add decorations
+            h.decorations.forEach(d => {
+                const el = document.createElement('div');
+                el.className = 'decoration';
+                el.textContent = d.emoji;
+                el.style.left = d.x + '%';
+                el.style.top = d.y + '%';
+                scene.appendChild(el);
+            });
+
+            // Add animals
+            h.animals.forEach((a, i) => {
+                const el = document.createElement('div');
+                el.className = 'animal';
+                el.textContent = a.emoji;
+                el.style.left = a.x + '%';
+                el.style.top = a.y + '%';
+                el.onclick = (e) => { e.stopPropagation(); showAnimalInfo(a); };
+                scene.appendChild(el);
+
+                animals.push({
+                    el: el,
+                    x: a.x,
+                    y: a.y,
+                    baseX: a.x,
+                    baseY: a.y,
+                    data: a,
+                    targetFood: null,
+                    eating: false
+                });
+            });
+
+            // Reset
+            hunger = 100;
+            updateHunger();
+            hintShown = true;
+            document.getElementById('clickHint').classList.remove('hidden');
+        }
+
+        function selectFood(food, btn) {
+            currentFood = food;
+            document.querySelectorAll('.food-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function onSceneClick(e) {
+            if (hintShown) {
+                document.getElementById('clickHint').classList.add('hidden');
+                hintShown = false;
+            }
+
+            const scene = document.getElementById('scene');
+            const rect = scene.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            // Don't place on ground
+            if (y > rect.height - 70) return;
+
+            // Create food
+            const el = document.createElement('div');
+            el.className = 'food';
+            el.textContent = currentFood;
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+            scene.appendChild(el);
+
+            foods.push({
+                el: el,
+                x: x,
+                y: y,
+                targetedBy: null, // Which animal is targeting this food
+                eaten: false
+            });
+
+            createStar(e.clientX, e.clientY);
+        }
+
+        function gameLoop() {
+            const scene = document.getElementById('scene');
+            if (!scene) return;
+            const rect = scene.getBoundingClientRect();
+            const groundY = rect.height - 70;
+
+            // Move food down
+            foods.forEach(f => {
+                if (f.eaten) return;
+                if (f.y < groundY) {
+                    f.y += 1.2;
+                    f.el.style.top = f.y + 'px';
+                }
+            });
+
+            // Each animal finds its own food
+            animals.forEach(animal => {
+                const ax = (animal.x / 100) * rect.width;
+                const ay = (animal.y / 100) * rect.height;
+
+                // If animal has a target, check if it's still valid
+                if (animal.targetFood && (animal.targetFood.eaten || animal.targetFood.targetedBy !== animal)) {
+                    animal.targetFood = null;
+                }
+
+                // Find new target if needed
+                if (!animal.targetFood) {
+                    let bestFood = null;
+                    let bestDist = 300;
+
+                    foods.forEach(f => {
+                        if (f.eaten) return;
+                        // Prefer untargeted food, but can steal if closer
+                        const dist = Math.sqrt((f.x - ax) ** 2 + (f.y - ay) ** 2);
+                        if (dist < bestDist) {
+                            if (!f.targetedBy || dist < bestDist * 0.5) {
+                                bestDist = dist;
+                                bestFood = f;
+                            }
+                        }
+                    });
+
+                    if (bestFood) {
+                        // Release previous target if any
+                        if (bestFood.targetedBy && bestFood.targetedBy !== animal) {
+                            bestFood.targetedBy.targetFood = null;
+                        }
+                        animal.targetFood = bestFood;
+                        bestFood.targetedBy = animal;
+                    }
+                }
+
+                // Move towards target
+                if (animal.targetFood && !animal.targetFood.eaten) {
+                    const f = animal.targetFood;
+                    const dx = f.x - ax;
+                    const dy = f.y - ay;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 35) {
+                        // EAT!
+                        f.eaten = true;
+                        f.el.classList.add('eaten');
+                        setTimeout(() => f.el.remove(), 300);
+
+                        animal.el.classList.add('happy');
+                        setTimeout(() => animal.el.classList.remove('happy'), 500);
+
+                        animal.targetFood = null;
+
+                        hunger = Math.min(100, hunger + 8);
+                        updateHunger();
+
+                        createStar(rect.left + f.x, rect.top + f.y);
+                        createStar(rect.left + f.x + 20, rect.top + f.y - 10);
+                    } else {
+                        // Move
+                        const speed = 2.5;
+                        animal.x += (dx / dist) * speed / rect.width * 100;
+                        animal.y += (dy / dist) * speed / rect.height * 100;
+
+                        animal.el.style.left = animal.x + '%';
+                        animal.el.style.top = animal.y + '%';
+                        animal.el.style.transform = dx < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+                    }
+                } else {
+                    // Slowly return to base position
+                    const dx = animal.baseX - animal.x;
+                    const dy = animal.baseY - animal.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (dist > 1) {
+                        animal.x += dx * 0.02;
+                        animal.y += dy * 0.02;
+                        animal.el.style.left = animal.x + '%';
+                        animal.el.style.top = animal.y + '%';
+                    }
+                    animal.el.style.transform = '';
+                }
+            });
+
+            // Clean up
+            foods = foods.filter(f => !f.eaten);
+        }
+
+        function updateHunger() {
+            const fill = document.getElementById('hungerFill');
+            fill.style.width = hunger + '%';
+            fill.className = 'hunger-fill';
+            if (hunger < 30) fill.classList.add('low');
+            else if (hunger < 60) fill.classList.add('medium');
+        }
+
+        function showAnimalInfo(a) {
+            document.getElementById('popupIcon').textContent = a.emoji;
+            document.getElementById('popupTitle').textContent = a.name;
+            document.getElementById('popupText').textContent = a.info;
+            document.getElementById('popupFood').textContent = a.food;
+            document.getElementById('popupOverlay').classList.add('show');
+        }
+
+        function closePopup() {
+            document.getElementById('popupOverlay').classList.remove('show');
+        }
+
+        function createStar(x, y) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.textContent = ['⭐', '🌟', '✨'][Math.floor(Math.random() * 3)];
+            star.style.left = x + 'px';
+            star.style.top = y + 'px';
+            document.body.appendChild(star);
+            setTimeout(() => star.remove(), 1000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
