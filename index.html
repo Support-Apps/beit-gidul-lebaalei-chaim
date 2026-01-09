@@ -183,7 +183,7 @@
 
         /* Ocean */
         .scene.ocean {
-            background: linear-gradient(180deg, #0C2D48 0%, #145DA0 40%, #2E8BC0 70%, #87CEEB 100%);
+            background: linear-gradient(180deg, #87CEEB 0%, #2E8BC0 30%, #145DA0 60%, #0C2D48 100%);
         }
 
         /* Forest */
@@ -214,22 +214,10 @@
             z-index: 1;
         }
 
-        /* Ground */
+        /* Ground - removed thick bottom */
         .ground {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 60px;
-            z-index: 2;
+            display: none;
         }
-
-        .desert .ground { background: #D4AC0D; }
-        .ocean .ground { background: linear-gradient(180deg, #1565C0, #0D47A1); }
-        .forest .ground { background: #33691E; }
-        .arctic .ground { background: #E3F2FD; }
-        .savanna .ground { background: #7CB342; }
-        .rainforest .ground { background: #1B5E20; }
 
         /* Animals */
         .animal {
@@ -420,7 +408,6 @@
 
         <div class="scene-container">
             <div class="scene" id="scene">
-                <div class="ground"></div>
                 <div class="click-hint" id="clickHint">👆 לחצו כאן להאכיל!</div>
             </div>
         </div>
@@ -479,9 +466,9 @@
             ocean: {
                 name: 'ים', icon: '🌊',
                 decorations: [
-                    { emoji: '🪸', x: 15, y: 75 },
-                    { emoji: '🪸', x: 50, y: 78 },
-                    { emoji: '🪸', x: 80, y: 76 },
+                    { emoji: '🪸', x: 15, y: 82 },
+                    { emoji: '🪸', x: 50, y: 85 },
+                    { emoji: '🪸', x: 80, y: 83 },
                     { emoji: '🫧', x: 30, y: 40 },
                     { emoji: '🫧', x: 70, y: 35 }
                 ],
@@ -687,8 +674,8 @@
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
 
-            // Don't place on ground
-            if (y > rect.height - 70) return;
+            // Don't place too low
+            if (y > rect.height - 20) return;
 
             // Create food
             const el = document.createElement('div');
@@ -713,7 +700,7 @@
             const scene = document.getElementById('scene');
             if (!scene) return;
             const rect = scene.getBoundingClientRect();
-            const groundY = rect.height - 70;
+            const groundY = rect.height - 20;
 
             // Move food down
             foods.forEach(f => {
